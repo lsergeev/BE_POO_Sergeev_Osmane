@@ -9,86 +9,54 @@
 #include <Arduino.h>
 #include "Erreurs.h"
 
-/**
- * @class Peripherique
- * @brief Ce qui est commun à tout composant branché sur l'ESP8266
- */
+// classe mère de tous les capteurs et actionneurs
 class Peripherique
 {
   public:
-    /**
-     * @brief Constructeur
-     * @param nom nom lisible (chaîne littérale, non copiée)
-     * @param broche numéro GPIO principal
-     */
     Peripherique(const char* nom, uint8_t broche);
 
-    /** @brief Destructeur virtuel : destruction correcte via un pointeur de base */
     virtual ~Peripherique() = default;
 
     Peripherique(const Peripherique&) = delete;
     Peripherique& operator=(const Peripherique&) = delete;
 
-    /**
-     * @brief Vérifie la configuration puis initialise le matériel
-     * @throw ErreurBroche broche invalide ou inadaptée
-     * @throw ErreurPeripherique autre incohérence de configuration
-     */
+    // vérifie la config puis initialise, peut lever une exception
     void begin();
 
-    /**
-     * @brief Traitement périodique non bloquant, à appeler à chaque tour de loop()
-     * @param maintenantMs valeur courante de millis()
-     */
+    // à appeler à chaque tour de loop()
     virtual void update(uint32_t maintenantMs);
 
-    /**
-     * @brief Écrit une description d'une ligne, ex. « [Led 'phares' GPIO0 actif-bas eteinte] »
-     * @param sortie flux de sortie (Serial, ...)
-     */
+    // affiche le périphérique sur une ligne
     void decrire(Print& sortie) const;
 
-    /** @brief Nom de la classe concrète (« Led », « Buzzer », ...) */
     virtual const char* type() const = 0;
 
-    /** @brief Nom donné au périphérique */
     const char* nom() const { return nom_; }
-    /** @brief Broche GPIO principale */
     uint8_t broche() const { return broche_; }
-    /** @brief Vrai après un begin() réussi */
     bool estPret() const { return pret_; }
 
-    /** @brief Vrai si la broche existe et n'est pas réservée à la flash (GPIO6 à 11) */
+    // GPIO6 à 11 = flash, interdites
     static bool estBrocheValide(uint8_t broche);
-    /** @brief Vrai si la broche peut produire du PWM (toutes les valides sauf GPIO16) */
+    // pas de PWM sur GPIO16
     static bool estBrochePwm(uint8_t broche);
 
   protected:
-    /** @brief Contrôle la configuration avant tout accès matériel */
     virtual void verifierConfiguration() const;
 
-    /** @brief Configure le matériel (pinMode, attach, ...). Appelée par begin(). */
+    // pinMode etc, appelée par begin()
     virtual void initialiser() = 0;
 
-    /** @brief Complète la description (état courant). Vide par défaut. */
     virtual void decrireDetails(Print& sortie) const;
 
-    /** @brief Lève ErreurBroche si la broche n'est pas valide */
     void exigerBrocheValide(uint8_t broche) const;
-    /** @brief Lève ErreurBroche si la broche ne peut pas faire de PWM */
     void exigerPwm(uint8_t broche) const;
 
-    const char* nom_;   ///< nom lisible
-    uint8_t broche_;    ///< broche GPIO principale
-    bool pret_;         ///< vrai après begin() réussi
+    const char* nom_;  // nom lisible
+    uint8_t broche_;  // broche GPIO principale
+    bool pret_;  // vrai après begin() réussi
 };
 
-/**
- * @brief Écrit la description d'un périphérique : Serial << moteur << servo;
- * @param sortie flux de sortie
- * @param p périphérique à décrire
- * @return le flux, pour enchaîner les <<
- */
+// pour pouvoir écrire Serial << moteur << servo
 Print& operator<<(Print& sortie, const Peripherique& p);
 
 #endif

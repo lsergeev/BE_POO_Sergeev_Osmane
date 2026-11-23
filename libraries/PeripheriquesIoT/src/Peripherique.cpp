@@ -8,10 +8,10 @@
 namespace
 {
   // Plan des GPIO de l'ESP8266 (ESP-12E)
-  constexpr uint8_t GPIO_MAX = 16;          ///< dernier GPIO existant
-  constexpr uint8_t GPIO_FLASH_DEBUT = 6;   ///< GPIO6 à 11 : flash SPI interne
+  constexpr uint8_t GPIO_MAX = 16;  // dernier GPIO existant
+  constexpr uint8_t GPIO_FLASH_DEBUT = 6;  // GPIO6 à 11 : flash SPI interne
   constexpr uint8_t GPIO_FLASH_FIN = 11;
-  constexpr uint8_t GPIO_SANS_PWM = 16;     ///< GPIO16 : ni PWM ni interruption
+  constexpr uint8_t GPIO_SANS_PWM = 16;  // GPIO16 : ni PWM ni interruption
 }
 
 Peripherique::Peripherique(const char* nom, uint8_t broche)

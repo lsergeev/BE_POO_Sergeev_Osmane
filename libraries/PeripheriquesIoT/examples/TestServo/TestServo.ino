@@ -46,7 +46,7 @@ void setup()
   Serial.println();
 }
 
-/** @brief Lit une commande complète sur le port série, sans bloquer */
+// lit ce qu'on tape dans le moniteur série
 void lireCommande()
 {
   while (Serial.available() > 0)

@@ -17,12 +17,12 @@ const uint16_t PAUSE_INVERSION_MS  = 300;
 const int VITESSE_TEST             = 60;
 const uint32_t PERIODE_AFFICHAGE_MS = 100;
 
-/** @brief Une étape de la séquence : consigne pendant une durée */
+// une étape = une consigne pendant un certain temps
 struct Etape
 {
-  int consigne;        ///< en %
-  uint32_t dureeMs;    ///< durée de l'étape
-  bool arretImmediat;  ///< arrêt sans rampe en fin d'étape
+  int consigne;  // en %
+  uint32_t dureeMs;  // durée de l'étape
+  bool arretImmediat;  // arrêt sans rampe en fin d'étape
 };
 
 const Etape SEQUENCE[] = {

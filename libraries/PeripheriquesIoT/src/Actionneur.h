@@ -8,16 +8,13 @@
 
 #include "Peripherique.h"
 
-/**
- * @class Actionneur
- * @brief Périphérique qui agit sur le monde et sait se mettre en sécurité
- */
+// classe mère des actionneurs
 class Actionneur : public Peripherique
 {
   public:
     using Peripherique::Peripherique;
 
-    /** @brief Ramène l'actionneur dans son état sûr */
+    // remet l'actionneur dans un état sûr
     virtual void arreter() = 0;
 };
 

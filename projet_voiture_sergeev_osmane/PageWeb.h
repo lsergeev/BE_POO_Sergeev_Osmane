@@ -8,7 +8,7 @@
 
 #include <Arduino.h>
 
-/** @brief Contenu de la page, stocké en flash (PROGMEM) */
+// la page est stockée en flash
 static const char PAGE_WEB[] PROGMEM = R"PAGE(<!doctype html>
 <html lang="fr">
 <head>

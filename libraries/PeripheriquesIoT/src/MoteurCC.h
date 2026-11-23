@@ -8,73 +8,51 @@
 
 #include "Actionneur.h"
 
-/**
- * @class MoteurCC
- * @brief Partie commune à tous les moteurs CC, quel que soit le pont en H
- */
+// rampe et pause avant inversion, pour n'importe quel pont en H
 class MoteurCC : public Actionneur
 {
   public:
-    static constexpr int POURCENT_MAX = 100;  ///< vitesse maximale (en %)
+    static constexpr int POURCENT_MAX = 100;  // vitesse maximale (en %)
 
-    /**
-     * @brief Constructeur
-     * @param nom nom lisible
-     * @param broche broche principale (PWM marche avant)
-     * @param penteAcceleration pente quand la vitesse augmente (%/s)
-     * @param penteDeceleration pente quand la vitesse diminue (%/s)
-     * @param pauseInversionMs temps passé à l'arrêt avant de repartir dans l'autre sens
-     */
     MoteurCC(const char* nom, uint8_t broche, uint16_t penteAcceleration,
              uint16_t penteDeceleration, uint16_t pauseInversionMs);
 
-    /**
-     * @brief Nouvelle consigne de vitesse
-     * @param pourcent de -100 (arrière toute) à 100 (avant toute), borné
-     */
+    // consigne de -100 à 100 %
     void setConsigne(int pourcent);
 
-    /** @brief Consigne courante en % */
     int8_t consigne() const { return consigne_; }
-    /** @brief Vitesse réellement appliquée en % */
+    // vitesse vraiment envoyée au moteur
     int8_t vitesse() const { return vitesseAppliquee_; }
-    /** @brief Vrai si le moteur attend la fin de la pause avant d'inverser */
     bool enPauseInversion() const { return enPause_; }
 
-    /** @brief État sûr : consigne à 0 (le moteur ralentit avec la rampe) */
+    // consigne à 0, ralentit avec la rampe
     void arreter() override;
-    /** @brief Arrêt sans rampe (obstacle) */
+    // arrêt direct, sans rampe
     void arretImmediat();
-    /** @brief Fait avancer la rampe */
     void update(uint32_t maintenantMs) override;
 
   protected:
     void verifierConfiguration() const override;
     void decrireDetails(Print& sortie) const override;
 
-    /**
-     * @brief Envoie la vitesse au pont en H
-     * @param vitesse de -100 à 100 (%)
-     */
+    // à écrire dans la classe fille selon le pont
     virtual void appliquer(int8_t vitesse) = 0;
 
   private:
-    /** @brief Signe d'une valeur : -1, 0 ou 1 */
     static int signe(float valeur);
-    /** @brief Applique la vitesse si elle a changé */
     void envoyer();
 
-    int8_t consigne_;            ///< consigne en %
-    float vitesse_;              ///< vitesse calculée par la rampe
-    int8_t vitesseAppliquee_;    ///< dernière vitesse envoyée au pont
-    uint16_t penteAcceleration_; ///< %/s
-    uint16_t penteDeceleration_; ///< %/s
-    uint16_t pauseInversionMs_;  ///< ms à l'arrêt avant de changer de sens
-    uint32_t dernierUpdateMs_;   ///< date du dernier update()
-    bool premierUpdate_;         ///< pas encore de dernierUpdateMs_ valable
-    int dernierSens_;            ///< sens du dernier mouvement (-1, 0 ou 1)
-    uint32_t arretDepuisMs_;     ///< date à laquelle la vitesse est tombée à 0
-    bool enPause_;               ///< pause d'inversion en cours
+    int8_t consigne_;  // consigne en %
+    float vitesse_;  // vitesse calculée par la rampe
+    int8_t vitesseAppliquee_;  // dernière vitesse envoyée au pont
+    uint16_t penteAcceleration_;  // %/s
+    uint16_t penteDeceleration_;  // %/s
+    uint16_t pauseInversionMs_;  // ms à l'arrêt avant de changer de sens
+    uint32_t dernierUpdateMs_;  // date du dernier update()
+    bool premierUpdate_;  // pas encore de dernierUpdateMs_ valable
+    int dernierSens_;  // sens du dernier mouvement (-1, 0 ou 1)
+    uint32_t arretDepuisMs_;  // date à laquelle la vitesse est tombée à 0
+    bool enPause_;  // pause d'inversion en cours
 };
 
 #endif

@@ -8,38 +8,21 @@
 
 #include "MoteurCC.h"
 
-/**
- * @class MoteurBTS7960
- * @brief Traduit la vitesse de MoteurCC en PWM sur RPWM / LPWM
- */
+// moteur sur pont en H BTS7960 (RPWM, LPWM, EN)
 class MoteurBTS7960 : public MoteurCC
 {
   public:
-    static constexpr uint16_t PLAGE_PWM = 255;  ///< valeur analogWrite() à 100 %
+    static constexpr uint16_t PLAGE_PWM = 255;  // valeur analogWrite() à 100 %
 
-    /**
-     * @brief Constructeur
-     * @param nom nom lisible
-     * @param brocheRpwm PWM marche avant
-     * @param brocheLpwm PWM marche arrière
-     * @param brocheEnable R_EN et L_EN reliées
-     * @param frequencePwmHz fréquence du PWM (25 kHz max pour le BTS7960)
-     * @param penteAcceleration %/s
-     * @param penteDeceleration %/s
-     * @param pauseInversionMs arrêt imposé avant de changer de sens
-     */
     MoteurBTS7960(const char* nom, uint8_t brocheRpwm, uint8_t brocheLpwm, uint8_t brocheEnable,
                   uint32_t frequencePwmHz, uint16_t penteAcceleration,
                   uint16_t penteDeceleration, uint16_t pauseInversionMs);
 
-    /** @brief Coupe le pont (roue libre), même si une consigne arrive ensuite */
+    // coupe le pont, le moteur est en roue libre
     void desactiver();
-    /** @brief Réactive le pont après desactiver() */
     void activer();
-    /** @brief Vrai si le pont est activé */
     bool estActive() const { return active_; }
 
-    /** @brief « MoteurBTS7960 » */
     const char* type() const override { return "MoteurBTS7960"; }
 
   protected:
@@ -49,10 +32,10 @@ class MoteurBTS7960 : public MoteurCC
     void appliquer(int8_t vitesse) override;
 
   private:
-    uint8_t brocheLpwm_;       ///< PWM marche arrière
-    uint8_t brocheEnable_;     ///< R_EN + L_EN
-    uint32_t frequencePwmHz_;  ///< fréquence PWM
-    bool active_;              ///< pont activé
+    uint8_t brocheLpwm_;  // PWM marche arrière
+    uint8_t brocheEnable_;  // R_EN + L_EN
+    uint32_t frequencePwmHz_;  // fréquence PWM
+    bool active_;  // pont activé
 };
 
 #endif

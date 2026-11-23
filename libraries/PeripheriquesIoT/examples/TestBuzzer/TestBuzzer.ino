@@ -21,14 +21,14 @@ const uint32_t DUREE_SILENCE_MS  = 2000;
 
 Buzzer buzzer("buzzer", BROCHE_BUZZER, FREQUENCE_BIP_HZ, DUREE_BIP_MS);
 
-/** @brief Étapes de la séquence de test */
+// étapes du test
 enum class Etape { BIPS, RECUL, CONTINU, KLAXON, SILENCE };
 Etape etape = Etape::BIPS;
 uint32_t debutEtapeMs = 0;
 uint8_t compteur = 0;
 bool initialisationReussie = false;
 
-/** @brief Passe à l'étape suivante et affiche l'état */
+// passe à l'étape suivante
 void changerEtape(Etape suivante, uint32_t maintenant)
 {
   etape = suivante;

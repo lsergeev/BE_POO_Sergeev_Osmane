@@ -10,7 +10,6 @@
 
 namespace
 {
-  /** @brief Vrai pour les caractères qu'on tolère autour des valeurs */
   bool estBlanc(char c)
   {
     return c == ' ' || c == '\r' || c == '\n' || c == '\t';

@@ -11,22 +11,13 @@
 #include <stdexcept>
 #include <stddef.h>
 
-/**
- * @class FiltreMedian
- * @brief Médiane des N dernières valeurs
- * @tparam T type des valeurs (comparable avec <)
- * @tparam N nombre de valeurs conservées
- */
+// médiane des N dernières valeurs, enlève les mesures bizarres
 template <typename T, size_t N>
 class FiltreMedian
 {
     static_assert(N > 0, "FiltreMedian : N doit etre strictement positif");
 
   public:
-    /**
-     * @brief Ajoute une valeur (remplace la plus ancienne si le filtre est plein)
-     * @param valeur nouvelle valeur
-     */
     void ajouter(T valeur)
     {
       valeurs_[prochain_] = valeur;
@@ -37,10 +28,6 @@ class FiltreMedian
       }
     }
 
-    /**
-     * @brief Médiane des valeurs présentes
-     * @throw std::out_of_range si le filtre est vide
-     */
     T mediane() const
     {
       if (nb_ == 0)
@@ -55,17 +42,14 @@ class FiltreMedian
       return *milieu;
     }
 
-    /** @brief Oublie toutes les valeurs */
     void vider() { nb_ = 0; prochain_ = 0; }
-    /** @brief Nombre de valeurs présentes */
     size_t taille() const { return nb_; }
-    /** @brief Vrai si aucune valeur */
     bool estVide() const { return nb_ == 0; }
 
   private:
-    std::array<T, N> valeurs_{};  ///< tampon circulaire
-    size_t prochain_ = 0;         ///< case de la prochaine écriture
-    size_t nb_ = 0;               ///< nombre de valeurs valides
+    std::array<T, N> valeurs_{};  // tampon circulaire
+    size_t prochain_ = 0;  // case de la prochaine écriture
+    size_t nb_ = 0;  // nombre de valeurs valides
 };
 
 #endif

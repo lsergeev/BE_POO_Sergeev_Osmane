@@ -8,7 +8,7 @@
 
 namespace
 {
-  constexpr uint32_t FREQUENCE_PWM_MAX_HZ = 25000;  ///< limite du BTS7960
+  constexpr uint32_t FREQUENCE_PWM_MAX_HZ = 25000;  // limite du BTS7960
 }
 
 MoteurBTS7960::MoteurBTS7960(const char* nom, uint8_t brocheRpwm, uint8_t brocheLpwm,

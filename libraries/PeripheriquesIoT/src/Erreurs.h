@@ -17,54 +17,31 @@
 #error "Exceptions C++ desactivees : dans l'IDE Arduino, Outils > C++ Exceptions > Enabled (FQBN : ...:exception=enabled)"
 #endif
 
-/**
- * @class ErreurPeripherique
- * @brief Erreur générique d'un périphérique (configuration incohérente, etc.)
- */
+// erreur de base de la bibliothèque
 class ErreurPeripherique : public std::runtime_error
 {
   public:
-    /**
-     * @brief Construit l'erreur
-     * @param message description lisible, affichée par what()
-     */
     explicit ErreurPeripherique(const std::string& message)
       : std::runtime_error(message) {}
 };
 
-/**
- * @class ErreurBroche
- * @brief Broche inexistante, réservée (flash) ou incapable de la fonction demandée (PWM, interruption)
- */
+// broche interdite ou sans PWM
 class ErreurBroche : public ErreurPeripherique
 {
   public:
-    /**
-     * @brief Construit l'erreur
-     * @param message description lisible
-     * @param broche numéro GPIO fautif
-     */
     ErreurBroche(const std::string& message, uint8_t broche)
       : ErreurPeripherique(message), broche_(broche) {}
 
-    /** @brief Numéro GPIO à l'origine de l'erreur */
     uint8_t broche() const { return broche_; }
 
   private:
     uint8_t broche_;
 };
 
-/**
- * @class ErreurMesure
- * @brief Capteur incapable de fournir une mesure fiable (absent, débranché, muet)
- */
+// capteur débranché ou qui ne répond plus
 class ErreurMesure : public ErreurPeripherique
 {
   public:
-    /**
-     * @brief Construit l'erreur
-     * @param message description lisible
-     */
     explicit ErreurMesure(const std::string& message)
       : ErreurPeripherique(message) {}
 };
