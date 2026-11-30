@@ -9,6 +9,7 @@
 #include <PeripheriquesIoT.h>
 #include "Protocole.h"
 #include "ServeurPilotage.h"
+#include "Voiture.h"
 
 /** Classe Application */
 class Application
@@ -24,19 +25,12 @@ class Application
 
   private :
     void traiterCommande(const Commande& commande);
-    // liaison perdue : on arrête tout
-    void miseEnSecurite();
-    ModeConduite mode() const;
-    void envoyerEtat();
 
     Led ledEtat_;  // LED bleue de la carte : état du système
-    MoteurBTS7960 moteur_;  // propulsion
-    Servomoteur direction_;  // direction
+    Voiture voiture_;
     ServeurPilotage serveur_;  // Wi-Fi, page et WebSocket
     Commande derniereCommande_;  // pour n'afficher que les changements
-    uint32_t derniereCommandeMs_;  // date de la dernière commande de conduite
     uint32_t dernierEtatMs_;  // date du dernier envoi de l'état
-    bool enSecurite_;  // vrai tant qu'aucune commande n'arrive
     bool initialisee_;  // vrai si init() a réussi
 };
 #endif
