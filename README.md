@@ -5,7 +5,7 @@ OSMANE Johan, SERGEEV Leonid.
 
 En plus de la conduite : aide au recul (feux, bip qui accélère, arrêt automatique sous un seuil réglable).
 
-> En cours (séance 2) : bibliothèque complète, pilotage du moteur et de la direction depuis le téléphone. Reste la classe `Voiture` (recul, phares, klaxon).
+> En cours (séance 3) : classe `Voiture` avec phares, klaxon, seuil et aide au recul. Les boutons ne sont pas encore sur la page.
 > Conception : [docs/architecture.md](docs/architecture.md).
 
 ## 1. Matériel :

@@ -74,3 +74,27 @@ On ne va pas se mentir : on n'est pas des pros de l'ESP8266. On avance par petit
 *Un 2e téléphone.* Sans limite, deux personnes pourraient piloter en même temps. Le 2e reçoit `occupe` et il est déconnecté.
 
 **Reste à faire :** tester sur la carte avec le téléphone, faire valider par l'encadrant, puis la classe `Voiture` en séance 3.
+
+## Séance 3 : la classe Voiture et l'aide au recul
+
+**Fait :**
+- `Voiture` : elle contient le moteur, le servo, l'ultrason, le buzzer, les phares et les feux de recul. Un `std::vector<Peripherique*>` sert à faire `begin()` et `update()` sur tout le monde d'un coup, et un `std::vector<Actionneur*>` sert à tout mettre en sécurité avec `arreter()`.
+- Les commandes `P`, `K` et `S` marchent : phares, klaxon (400 ms) et seuil de recul.
+- Le chien de garde est passé de `Application` à `Voiture`. `Application` ne fait plus que relier la voiture, le serveur et la LED d'état.
+- Aide au recul :
+  - feux de recul allumés dès qu'on recule ;
+  - bip de plus en plus rapide, avec la période prise dans une `std::map` (distance max → période) et `lower_bound` ;
+  - recul limité à 30 % sous 60 cm ;
+  - arrêt net sous le seuil, puis bip continu. On débloque seulement au-delà du seuil + 5 cm (hystérésis), sinon ça clignoterait bloqué/débloqué autour du seuil ;
+  - capteur débranché (`ErreurMesure`) : recul interdit, on peut toujours avancer.
+- L'état envoyé à la page contient maintenant la distance, les phares, les feux et le mode BLOQUE.
+
+**Problèmes :**
+
+*Le test sur PC.* Pour tester le recul sans la voiture, on a compilé `Voiture` sur PC avec un faux `Arduino.h` qui simule les échos de l'ultrason. On a fait un scénario complet : obstacle qui se rapproche, blocage, marche avant, seuil à 40 cm, capteur débranché.
+
+*Le bug de l'ultrason.* Grâce à ce test, on a trouvé un vrai bug. Si un front montant arrive après la fin de l'écho (un parasite par ex), il écrasait l'heure de début, et la mesure suivante donnait n'importe quoi (300 cm, donc « pas d'obstacle »). Maintenant l'interruption ignore tout ce qui arrive après la fin de l'écho, jusqu'à l'impulsion suivante.
+
+*Arrêt sans rampe.* Quand on se bloque, on coupe le moteur d'un coup (`arretImmediat()`). Avec la rampe de freinage, on aurait continué à reculer de quelques centimètres et fini dans l'obstacle.
+
+**Reste à faire :** les boutons phares, klaxon et seuil sur la page, la jauge de distance, et tout tester sur la vraie voiture.

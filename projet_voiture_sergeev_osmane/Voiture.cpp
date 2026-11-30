@@ -22,12 +22,18 @@ Voiture::Voiture()
     // ordre du begin() : la direction d'abord (roues droites), le moteur en dernier
     peripheriques_{&direction_, &phares_, &feuxRecul_, &buzzer_, &radar_, &moteur_},
     actionneurs_{&moteur_, &direction_, &buzzer_, &phares_, &feuxRecul_},
+    tableBip_(),
     consigneDemandee_(0),
     seuilCm_(recul::SEUIL_ARRET_DEFAUT_CM),
     derniereCommandeMs_(0),
     enSecurite_(false),
-    commandeRecue_(false)
+    commandeRecue_(false),
+    bloque_(false)
 {
+  for (const recul::PalierBip& palier : recul::PALIERS_BIP)
+  {
+    tableBip_[palier.distanceMaxCm] = palier.periodeMs;
+  }
 }
 
 void Voiture::begin()
@@ -71,7 +77,7 @@ void Voiture::update(uint32_t maintenantMs)
     miseEnSecurite();
   }
 
-  moteur_.setConsigne(consigneDemandee_);
+  moteur_.setConsigne(gererRecul());
 
   for (Peripherique* p : peripheriques_)
   {
@@ -89,11 +95,93 @@ void Voiture::miseEnSecurite()
   }
 }
 
+int Voiture::gererRecul()
+{
+  const bool avance = consigneDemandee_ > 0 || moteur_.vitesse() > 0;
+  const bool recule = consigneDemandee_ < 0 || moteur_.vitesse() < 0;
+  feuxRecul_.commuter(recule && !avance);
+
+  bool capteurOk = true;
+  uint16_t distance = 0;
+  try
+  {
+    distance = radar_.distanceCm();
+  }
+  catch (const ErreurMesure&)
+  {
+    capteurOk = false;
+  }
+
+  if (!capteurOk)
+  {
+    // on ne voit plus rien derrière : pas de recul du tout
+    bloque_ = false;
+    if (moteur_.vitesse() < 0)
+    {
+      moteur_.arretImmediat();
+    }
+    buzzer_.silence();
+    return consigneDemandee_ < 0 ? 0 : consigneDemandee_;
+  }
+
+  // blocage sous le seuil, on débloque seulement au-dessus de seuil + hystérésis
+  if (!bloque_ && recule && distance <= seuilCm_)
+  {
+    bloque_ = true;
+    moteur_.arretImmediat();  // sans rampe, sinon on finit dans l'obstacle
+    Serial.println(F("Obstacle : recul bloque"));
+  }
+  else if (bloque_ && distance > seuilCm_ + recul::HYSTERESIS_CM)
+  {
+    bloque_ = false;
+  }
+
+  // bip : continu si bloqué, sinon de plus en plus rapide
+  if (bloque_ && !avance)
+  {
+    buzzer_.continu();
+  }
+  else if (recule && !avance)
+  {
+    const auto palier = tableBip_.lower_bound(distance);
+    if (palier != tableBip_.end())
+    {
+      buzzer_.bipPeriodique(palier->second);
+    }
+    else
+    {
+      buzzer_.silence();
+    }
+  }
+  else
+  {
+    buzzer_.silence();
+  }
+
+  int consigne = consigneDemandee_;
+  if (consigne < 0)
+  {
+    if (bloque_)
+    {
+      consigne = 0;
+    }
+    else if (distance < recul::DISTANCE_LIMITATION_CM)
+    {
+      consigne = std::max(consigne, -static_cast<int>(recul::VITESSE_RECUL_PROCHE));
+    }
+  }
+  return consigne;
+}
+
 ModeConduite Voiture::mode() const
 {
   if (enSecurite_)
   {
     return ModeConduite::SECURITE;
+  }
+  if (bloque_ && consigneDemandee_ <= 0)
+  {
+    return ModeConduite::BLOQUE;
   }
   if (moteur_.vitesse() > 0)
   {

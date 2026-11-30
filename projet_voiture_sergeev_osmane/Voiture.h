@@ -7,6 +7,7 @@
 #define VOITURE_H_
 
 #include <PeripheriquesIoT.h>
+#include <map>
 #include <vector>
 #include "Protocole.h"
 
@@ -29,6 +30,8 @@ class Voiture
 
   private:
     ModeConduite mode() const;
+    // feux, bip et blocage quand on recule, renvoie la consigne autorisée
+    int gererRecul();
 
     MoteurBTS7960 moteur_;
     Servomoteur direction_;
@@ -41,11 +44,15 @@ class Voiture
     std::vector<Peripherique*> peripheriques_;
     std::vector<Actionneur*> actionneurs_;
 
+    // distance max (cm) -> période du bip (ms), on cherche avec lower_bound
+    std::map<uint16_t, uint16_t> tableBip_;
+
     int8_t consigneDemandee_;  // ce que demande la page
     uint16_t seuilCm_;  // seuil d'arrêt en recul
     uint32_t derniereCommandeMs_;
     bool enSecurite_;  // plus de commande depuis un moment
     bool commandeRecue_;  // au moins une commande depuis le démarrage
+    bool bloque_;  // obstacle trop près derrière, recul interdit
 };
 
 #endif

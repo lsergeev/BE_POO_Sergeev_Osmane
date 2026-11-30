@@ -165,6 +165,10 @@ void CapteurUltrason::decrireDetails(Print& sortie) const
 void IRAM_ATTR CapteurUltrason::isrEcho(void* arg)
 {
   CapteurUltrason* capteur = static_cast<CapteurUltrason*>(arg);
+  if (capteur->echoTermine_)
+  {
+    return;  // écho déjà mesuré, on ignore les parasites jusqu'à la prochaine impulsion
+  }
   const uint32_t t = micros();
   if (digitalRead(capteur->broche_) == HIGH)
   {
