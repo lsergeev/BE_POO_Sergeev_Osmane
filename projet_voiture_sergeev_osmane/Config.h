@@ -53,7 +53,7 @@ namespace config
   namespace direction
   {
     constexpr uint8_t ANGLE_NEUTRE      = 90;  // degrés, roues droites
-    constexpr uint8_t AMPLITUDE         = 35;  // degrés de part et d'autre du neutre
+    constexpr uint8_t AMPLITUDE         = 90;  // degrés de part et d'autre du neutre (90 max : course 0..180)
     constexpr uint16_t IMPULSION_MIN_US = 1000;  // impulsion pour 0°
     constexpr uint16_t IMPULSION_MAX_US = 2000;  // impulsion pour 180°
   }

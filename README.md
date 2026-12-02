@@ -52,7 +52,7 @@ Bibliothèques : core esp8266 3.1.2, PeripheriquesIoT 0.1.0 (ce dépôt), WebSoc
 1. Allumer la voiture : la LED bleue clignote lentement.
 2. Sur le téléphone, rejoindre le Wi-Fi `VoitureRC` (mot de passe `insa-voiture`).
 3. Ouvrir `http://192.168.4.1`. Le voyant passe au vert et la LED bleue reste allumée.
-4. Curseur de gauche : vitesse (avant en haut, arrière en bas). Curseur de droite : direction. Ils reviennent à 0 quand on les lâche.
+4. Un seul joystick : haut/bas pour la vitesse (avant en haut), gauche/droite pour la direction, les diagonales pour tourner en roulant. Il revient au centre quand on le lâche.
 5. Si on verrouille le téléphone ou qu'on perd le Wi-Fi, la voiture s'arrête toute seule après 0,5 s.
 
 Phares, klaxon et aide au recul : en séance 3. Protocole : [docs/protocole.md](docs/protocole.md).

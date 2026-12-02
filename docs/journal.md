@@ -98,3 +98,23 @@ On ne va pas se mentir : on n'est pas des pros de l'ESP8266. On avance par petit
 *Arrêt sans rampe.* Quand on se bloque, on coupe le moteur d'un coup (`arretImmediat()`). Avec la rampe de freinage, on aurait continué à reculer de quelques centimètres et fini dans l'obstacle.
 
 **Reste à faire :** les boutons phares, klaxon et seuil sur la page, la jauge de distance, et tout tester sur la vraie voiture.
+
+## Tests sur la carte
+
+**Fait :**
+- LED (LED Grove sur D8 à la place des phares), buzzer sur D7, ultrason sur D6 et servo sur D5 : les 4 tests marchent sur la carte.
+- Bip de recul revu : rien au-delà de 30 cm, puis de plus en plus rapide jusqu'à 3 cm, et continu en dessous. Il ne dépend que de la distance : il bipe même si on ne recule pas, comme dans notre test sur table. Continu aussi si on pousse en arrière alors qu'on est bloqué. La `std::map` contient maintenant des points (distance → période) et on interpole entre les deux points qui encadrent la distance.
+
+**Problèmes :**
+
+*La LED qui ne s'allumait pas.* Elle était montée à l'envers sur le module Grove. Le programme marchait, le moniteur série le montrait bien.
+
+*Le servo qui convulse.* Fluide avec TestServo, mais avec l'appli il faisait des allers-retours entre la position demandée et le neutre. Dans le moniteur série, « Plus de commande : arret » s'affichait toutes les 100 ms. `run()` lit `millis()` au début, puis le serveur reçoit la commande et `appliquer()` note un `millis()` un peu plus grand. Dans `update()`, `maintenant - derniereCommandeMs_` était négatif, donc énorme en `uint32_t`, et le chien de garde coupait à chaque commande. Maintenant la différence est en signé. Ça aurait aussi coupé le moteur toutes les 100 ms. Sur PC on ne le voyait pas car `millis()` n'avançait pas pendant la réception.
+
+*Le rythme du bip.* Le buzzer calculait le bip avec un modulo sur la période. Comme la période change maintenant à chaque centimètre, des bips sautaient ou étaient coupés. Maintenant un nouveau cycle commence quand le précédent est fini.
+
+*Le joystick.* Deux curseurs, c'est pas pratique à tenir avec un pouce chacun. On les a remplacés par un seul joystick, avec un socle en octogone comme un stick de manette : haut/bas pour la vitesse, gauche/droite pour la direction. La course est limitée à l'octogone, une petite zone morte au centre évite d'envoyer 3 % quand on pose le doigt, et le stick revient au centre quand on le lâche. Le message envoyé ne change pas (`C v d`).
+
+*Le braquage.* ±35° c'était trop peu. On voulait le tripler, mais avec le neutre à 90° le servo ne peut aller que de 0 à 180°, donc on est à ±90°, le maximum.
+
+**Reste à faire :** revérifier la direction depuis le téléphone, puis le moteur.
