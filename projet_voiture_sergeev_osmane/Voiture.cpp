@@ -70,8 +70,11 @@ void Voiture::appliquer(const Commande& commande)
 void Voiture::update(uint32_t maintenantMs)
 {
   // chien de garde : la page envoie une commande toutes les 100 ms
+  // en signé : la commande peut arriver après la lecture de maintenantMs dans run(),
+  // en non signé la différence devenait énorme et on coupait à chaque commande
+  const int32_t depuisCommandeMs = static_cast<int32_t>(maintenantMs - derniereCommandeMs_);
   if (commandeRecue_ && !enSecurite_
-      && maintenantMs - derniereCommandeMs_ >= securite::TIMEOUT_COMMANDE_MS)
+      && depuisCommandeMs >= static_cast<int32_t>(securite::TIMEOUT_COMMANDE_MS))
   {
     Serial.println(F("Plus de commande : arret"));
     miseEnSecurite();
