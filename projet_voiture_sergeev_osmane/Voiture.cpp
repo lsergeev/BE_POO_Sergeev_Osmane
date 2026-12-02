@@ -5,6 +5,7 @@
  *********************************************************************/
 #include "Voiture.h"
 #include "Config.h"
+#include <iterator>
 
 using namespace config;
 
@@ -30,9 +31,9 @@ Voiture::Voiture()
     commandeRecue_(false),
     bloque_(false)
 {
-  for (const recul::PalierBip& palier : recul::PALIERS_BIP)
+  for (const recul::PointBip& point : recul::POINTS_BIP)
   {
-    tableBip_[palier.distanceMaxCm] = palier.periodeMs;
+    tableBip_[point.distanceCm] = point.periodeMs;
   }
 }
 
@@ -139,26 +140,15 @@ int Voiture::gererRecul()
     bloque_ = false;
   }
 
-  // bip : continu si bloqué, sinon de plus en plus rapide
-  if (bloque_ && !avance)
+  // bip selon la distance seulement, qu'on recule ou pas
+  // continu si on force en arrière contre l'obstacle ou s'il est collé
+  if ((bloque_ && consigneDemandee_ < 0) || distance <= recul::DISTANCE_BIP_CONTINU_CM)
   {
     buzzer_.continu();
   }
-  else if (recule && !avance)
-  {
-    const auto palier = tableBip_.lower_bound(distance);
-    if (palier != tableBip_.end())
-    {
-      buzzer_.bipPeriodique(palier->second);
-    }
-    else
-    {
-      buzzer_.silence();
-    }
-  }
   else
   {
-    buzzer_.silence();
+    buzzer_.bipPeriodique(periodeBip(distance));  // 0 : trop loin, silence
   }
 
   int consigne = consigneDemandee_;
@@ -174,6 +164,25 @@ int Voiture::gererRecul()
     }
   }
   return consigne;
+}
+
+uint16_t Voiture::periodeBip(uint16_t distance) const
+{
+  // premier point à une distance >= la nôtre
+  const auto apres = tableBip_.lower_bound(distance);
+  if (apres == tableBip_.end())
+  {
+    return 0;
+  }
+  if (apres == tableBip_.begin())
+  {
+    return apres->second;
+  }
+  // interpolation linéaire avec le point d'avant
+  const auto avant = std::prev(apres);
+  const int32_t dx = apres->first - avant->first;
+  const int32_t dy = apres->second - avant->second;
+  return static_cast<uint16_t>(avant->second + (distance - avant->first) * dy / dx);
 }
 
 ModeConduite Voiture::mode() const

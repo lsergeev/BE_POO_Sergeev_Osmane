@@ -44,7 +44,7 @@ flowchart LR
 | UC5 Klaxon | Bouton | Son de 400 ms, prioritaire sur le bip de recul |
 | UC6 Suivre l'état | Automatique, 5 fois par seconde | Distance, vitesse, mode, état du capteur |
 | UC7 Régler le seuil | Curseur | Seuil d'arrêt entre 10 et 100 cm (20 par défaut) |
-| UC8 Assister le recul | Vitesse négative | Feux de recul, bip de plus en plus rapide, arrêt sous le seuil |
+| UC8 Assister le recul | Obstacle derrière à moins de 30 cm, ou vitesse négative | Bip de plus en plus rapide (même à l'arrêt), feux de recul, arrêt sous le seuil |
 | UC9 Mise en sécurité | 500 ms sans commande, déconnexion ou capteur KO | Moteur arrêté, son coupé. Capteur KO : plus de recul. |
 
 ## 4. Scénarios :
@@ -68,7 +68,7 @@ flowchart LR
 ### S3 : Marche arrière avec obstacle
 1. Obstacle à 1,20 m derrière. Pédale à −50 % : `C -50 0`.
 2. La voiture recule en rampe, les feux de recul s'allument.
-3. Le bip accélère : 500 ms à 80 cm, 250 ms à 50 cm, 120 ms à 30 cm (table `std::map`).
+3. Pas de bip au-delà de 30 cm. En dessous, le bip accélère : 700 ms à 30 cm, 400 ms à 20 cm, 180 ms à 10 cm, son continu à 3 cm (table `std::map`, interpolée entre les points). Il bipe dès qu'un obstacle est dans cette zone, même si on ne recule pas.
 4. Sous 60 cm, le recul est limité à 30 %.
 5. À 20 cm : arrêt immédiat, bip continu, la page affiche BLOQUÉ. Les `C -x` sont ignorés.
 6. Pédale en avant : la voiture repart. Au-delà de 25 cm le blocage saute, et les feux et le bip s'arrêtent.

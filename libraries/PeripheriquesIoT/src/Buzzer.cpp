@@ -61,8 +61,7 @@ void Buzzer::bipPeriodique(uint16_t periodeMs)
   {
     return;
   }
-  // Nouveau rythme : on conserve la phase si un cycle est déjà en cours,
-  // pour que l'accélération du bip reste régulière à l'oreille.
+  // on ne coupe pas le cycle en cours : la nouvelle période compte à partir du prochain bip
   if (fond_ != Fond::PERIODIQUE)
   {
     debutCycleMs_ = millis();
@@ -120,9 +119,15 @@ void Buzzer::update(uint32_t maintenantMs)
         break;
       case Fond::PERIODIQUE:
       {
+        // nouveau cycle quand la période est finie (avec un modulo, changer de période
+        // en plein cycle faisait sauter ou couper des bips)
+        if (maintenantMs - debutCycleMs_ >= periodeMs_)
+        {
+          debutCycleMs_ = maintenantMs;
+        }
         // Le bip ne dépasse jamais la moitié de la période, sinon il serait continu.
         const uint32_t dureeSon = std::min<uint32_t>(dureeBipMs_, periodeMs_ / 2);
-        actif = ((maintenantMs - debutCycleMs_) % periodeMs_) < dureeSon;
+        actif = (maintenantMs - debutCycleMs_) < dureeSon;
         break;
       }
     }

@@ -32,6 +32,8 @@ class Voiture
     ModeConduite mode() const;
     // feux, bip et blocage quand on recule, renvoie la consigne autorisée
     int gererRecul();
+    // période du bip pour cette distance, 0 si trop loin
+    uint16_t periodeBip(uint16_t distance) const;
 
     MoteurBTS7960 moteur_;
     Servomoteur direction_;
@@ -44,7 +46,7 @@ class Voiture
     std::vector<Peripherique*> peripheriques_;
     std::vector<Actionneur*> actionneurs_;
 
-    // distance max (cm) -> période du bip (ms), on cherche avec lower_bound
+    // distance (cm) -> période du bip (ms), on cherche avec lower_bound
     std::map<uint16_t, uint16_t> tableBip_;
 
     int8_t consigneDemandee_;  // ce que demande la page

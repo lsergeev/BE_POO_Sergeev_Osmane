@@ -46,7 +46,7 @@ Exigences du cahier des charges :
 - Conduite proportionnelle : message `C v d` envoyé 10 fois par seconde.
 - Phares et klaxon : `P 0`/`P 1` et `K`.
 - Distance en direct : état JSON envoyé 5 fois par seconde.
-- Recul : feux auto, bip qui accélère, arrêt sous un seuil réglable (`S n`, de 10 à 100 cm).
+- Recul : feux auto, bip qui accélère de 30 à 3 cm, arrêt sous un seuil réglable (`S n`, de 10 à 100 cm).
 - Sécurité : arrêt après 500 ms sans commande, rampe, arrêt de 300 ms avant de changer de sens, direction au neutre au démarrage.
 - Non bloquant : tout au `millis()`, ultrason par interruption.
 - 3,3 V et broches de boot : voir [cablage.md](cablage.md).

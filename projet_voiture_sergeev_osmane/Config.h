@@ -85,18 +85,20 @@ namespace config
     constexpr uint16_t DISTANCE_LIMITATION_CM = 60;  // en dessous, recul plafonné
     constexpr int8_t   VITESSE_RECUL_PROCHE   = 30;  // % maximum sous DISTANCE_LIMITATION_CM
 
-    // sous distanceMaxCm, un bip toutes les periodeMs
-    struct PalierBip
+    // période du bip selon la distance, on interpole entre deux points
+    // au-delà du dernier point : pas de bip
+    struct PointBip
     {
-      uint16_t distanceMaxCm;
+      uint16_t distanceCm;
       uint16_t periodeMs;
     };
-    constexpr PalierBip PALIERS_BIP[] = {
-      {30, 120},
-      {50, 250},
-      {80, 500},
-      {120, 800},
+    constexpr PointBip POINTS_BIP[] = {
+      {3, 80},
+      {10, 180},
+      {20, 400},
+      {30, 700},
     };
+    constexpr uint16_t DISTANCE_BIP_CONTINU_CM = 3;  // en dessous : son continu
 
     static_assert(SEUIL_ARRET_MIN_CM <= SEUIL_ARRET_DEFAUT_CM
                   && SEUIL_ARRET_DEFAUT_CM <= SEUIL_ARRET_MAX_CM,

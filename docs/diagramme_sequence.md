@@ -43,7 +43,7 @@ sequenceDiagram
         else mesure d valide
             U-->>V: d (cm)
             V->>F: allumer()
-            V->>V: periode = tableBip_.lower_bound(d)
+            V->>V: periode = periodeBip(d) (lower_bound + interpolation)
             V->>B: bipPeriodique(periode)
             opt d < 60 cm
                 V->>M: limite le recul à −30 %
